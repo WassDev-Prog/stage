@@ -15,6 +15,7 @@ const getStatusBadge = (status) => {
 const CreditRequests = () => {
   const [requests, setRequests] = useState([])
   const [statusFilter, setStatusFilter] = useState('')
+  const [filteredRequests, setFilteredRequests] = useState([])
 
   useEffect(() => {
     loadRequests()
@@ -25,8 +26,20 @@ const CreditRequests = () => {
       const params = statusFilter ? { status: statusFilter } : {}
       const response = await api.get('/api/credit-requests', { params })
       setRequests(response.data)
+      setFilteredRequests(response.data)
     } catch (error) {
       console.error('Erreur:', error)
+    }
+  }
+
+  const handleStatusFilter = (e) => {
+    const selectedStatus = e.target.value
+    setStatusFilter(selectedStatus)
+    if (selectedStatus === '') {
+      setFilteredRequests(requests)
+    } else {
+      const filtered = requests.filter((request) => request.status === selectedStatus)
+      setFilteredRequests(filtered)
     }
   }
 
@@ -45,7 +58,7 @@ const CreditRequests = () => {
           <select 
             className="form-select" 
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={handleStatusFilter}
           >
             <option value="">Tous les statuts</option>
             <option value="PENDING">En attente</option>
@@ -73,30 +86,31 @@ const CreditRequests = () => {
               </tr>
             </thead>
             <tbody>
-              {requests.map(request => {
+              {filteredRequests.map((request) => {
                 const statusInfo = getStatusBadge(request.status)
                 return (
-                <tr key={request.id}>
-                  <td>{request.id}</td>
-                  <td>{request.client?.firstName} {request.client?.lastName}</td>
-                  <td>{request.creditType}</td>
-                  <td>{request.amount?.toLocaleString()} Dhs</td>
-                  <td>{request.durationMonths} mois</td>
-                  <td>{request.requestDate}</td>
-                  <td>{request.monthlyPayment?.toLocaleString()} Dhs</td>
-                  <td>
-                    <span className={`badge ${statusInfo.class}`} 
-                    >
-                      {statusInfo.text}
-                    </span>
-                  </td>
-                  <td>
-                    <Link to={`/credit-requests/${request.id}`} className="btn btn-sm btn-info">
-                      Voir
-                    </Link>
-                  </td>
-                </tr>
-              )})}
+                  <tr key={request.id}>
+                    <td>{request.id}</td>
+                    <td>{request.client?.firstName} {request.client?.lastName}</td>
+                    <td>{request.creditType}</td>
+                    <td>{request.amount?.toLocaleString()} Dhs</td>
+                    <td>{request.durationMonths} mois</td>
+                    <td>{request.requestDate}</td>
+                    <td>{request.monthlyPayment?.toLocaleString()} Dhs</td>
+                    <td>
+                      <span className={`badge ${statusInfo.class}`} 
+                      >
+                        {statusInfo.text}
+                      </span>
+                    </td>
+                    <td>
+                      <Link to={`/credit-requests/${request.id}`} className="btn btn-sm btn-info">
+                        Voir
+                      </Link>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
