@@ -194,7 +194,7 @@ Répondre UNIQUEMENT en JSON avec la structure suivante:
         state["github_branch"] = branch_name
         state["messages"].append(SystemMessage(content=f"DEV Agent: Branche GitHub '{branch_name}' créée"))
         
-        # Push files to GitHub
+        # Push files to GitHub (stage each, then commit all together)
         for change in state["code_changes"]:
             github_tools.create_or_update_file(
                 repo_owner=repo_owner,
@@ -204,7 +204,12 @@ Répondre UNIQUEMENT en JSON avec la structure suivante:
                 content=change["content"],
                 commit_message=dev_output.get("commit_message", "Implémenter la fonctionnalité")
             )
-        state["messages"].append(SystemMessage(content="DEV Agent: Fichiers poussés sur GitHub"))
+        # Single commit for all changes
+        github_tools.commit_all_changes(
+            branch=branch_name,
+            commit_message=dev_output.get("commit_message", "Implémenter la fonctionnalité")
+        )
+        state["messages"].append(SystemMessage(content="DEV Agent: Fichiers committés localement"))
         
         # Create PR for user validation
         pr_title = f"[FEATURE] {state.get('title', 'Nouvelle fonctionnalité')}"
