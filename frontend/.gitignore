@@ -1,0 +1,21 @@
+# Dossiers de dépendances
+node_modules/
+ai_service/venv/
+backend/target/
+frontend/dist/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Spring Boot
+*.class
+*.jar
