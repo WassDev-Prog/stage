@@ -51,7 +51,7 @@ public class CreditRequestService {
         double monthlyPayment = (amount * monthlyRate * Math.pow(1 + monthlyRate, months)) 
                 / (Math.pow(1 + monthlyRate, months) - 1);
         creditRequest.setMonthlyPayment(Math.round(monthlyPayment * 100.0) / 100.0);
-
+        
         return creditRequestRepository.save(creditRequest);
     }
 
@@ -62,12 +62,12 @@ public class CreditRequestService {
         creditRequest.setDecisionMaker(creditManager);
         creditRequest.setDecisionDate(LocalDate.now());
         CreditRequest savedRequest = creditRequestRepository.save(creditRequest);
-
+        
         String message = String.format("Demande de crédit #%d a été %s", 
                 savedRequest.getId(), 
                 status == CreditRequestStatus.ACCEPTED ? "acceptée" : "refusée");
         createNotification(creditRequest.getAdvisor(), message);
-
+        
         return savedRequest;
     }
 
