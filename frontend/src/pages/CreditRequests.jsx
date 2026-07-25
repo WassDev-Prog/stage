@@ -5,7 +5,6 @@ import api from '../services/api'
 const getStatusBadge = (status) => {
   const statusMap = {
     'PENDING': { text: 'En attente', class: 'bg-warning' },
-    'UNDER_REVIEW': { text: 'En étude', class: 'bg-info' },
     'ACCEPTED': { text: 'Acceptée', class: 'bg-success' },
     'REJECTED': { text: 'Refusée', class: 'bg-danger' }
   }
@@ -24,7 +23,7 @@ const CreditRequests = () => {
   const loadRequests = async () => {
     try {
       const params = statusFilter ? { status: statusFilter } : {}
-      const response = await api.get('/api/credit-requests', { params })
+      const response = await api.get('/credit-requests', { params })
       setRequests(response.data)
       setFilteredRequests(response.data)
     } catch (error) {
@@ -62,7 +61,6 @@ const CreditRequests = () => {
           >
             <option value="">Tous les statuts</option>
             <option value="PENDING">En attente</option>
-            <option value="UNDER_REVIEW">En étude</option>
             <option value="ACCEPTED">Acceptée</option>
             <option value="REJECTED">Refusée</option>
           </select>
